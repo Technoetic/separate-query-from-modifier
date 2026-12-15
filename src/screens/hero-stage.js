@@ -15,12 +15,15 @@ const HERO_SCENARIO = Object.freeze({
   discountWon: 0
 });
 
+const LED_SLOTS = 10;
+
 export class HeroStageScreen {
   #root;
   #controller;
   #mode = 'mixed';
   #state = createKioskState(HERO_SCENARIO, DEFAULT_RATE_RULE);
   #lastEvent = null;
+  #alerts = [];
   #shakeToken = 0;
 
   constructor(root) {
@@ -47,6 +50,18 @@ export class HeroStageScreen {
   dispose() {
     this.#controller?.abort();
     this.#controller = undefined;
+    this.#syncHeroAtmosphere(false, false);
+  }
+
+  #pushAlert(kind, text) {
+    this.#alerts = [...this.#alerts, { kind, text }].slice(-3);
+  }
+
+  #syncHeroAtmosphere(isCritical, isSeparated) {
+    const hero = this.#root.closest?.('.hero');
+    if (!hero) return;
+    hero.classList.toggle('is-hero-critical', Boolean(isCritical));
+    hero.classList.toggle('is-hero-safe', Boolean(isSeparated));
   }
 
   #onClick(event) {
@@ -56,15 +71,16 @@ export class HeroStageScreen {
       if (next === 'mixed' || next === 'separated') {
         this.#mode = next;
         this.#state = createKioskState(HERO_SCENARIO, DEFAULT_RATE_RULE);
+        this.#alerts = [];
         this.#lastEvent = {
           kind: next === 'separated' ? 'safe' : 'neutral',
           badge: next === 'separated' ? 'CQS 분리 완료' : '혼합 함수 모드',
-          delta: '',
+          delta: next === 'separated' ? 'SHIELD ON' : '',
           note: next === 'separated'
-            ? '이제 요금 확인(Query)을 아무리 눌러도 카드가 결제되지 않습니다.'
+            ? '이제 요금 확인(Query)을 아무리 연타해도 카드 잔액이 1원도 줄지 않습니다.'
             : '버튼을 눌러 요금을 확인해 보세요. 숨은 카드 결제가 함께 터집니다.'
         };
-        this.#render();
+        this.#render(next === 'separated');
       }
       return;
     }
@@ -77,12 +93,22 @@ export class HeroStageScreen {
       const res = runMixedCheckAndCharge(this.#state, '히어로 키오스크');
       this.#state = res.state;
       this.#shakeToken += 1;
+      const count = this.#state.chargeCount;
+      const chipText = res.declined
+        ? '⛔ 잔액 부족 거절'
+        : count === 1
+          ? `🚨 카드승인 #1 · -${formatWon(res.charged)}`
+          : count === 2
+            ? `🔥 중복승인 #2 · -${formatWon(res.charged)}`
+            : `💥 중복폭발 #${count} · -${formatWon(res.charged)}`;
+      this.#pushAlert('danger', chipText);
+
       this.#lastEvent = {
         kind: 'danger',
         badge: res.declined
           ? '잔액 부족 오류!'
-          : this.#state.chargeCount > 1
-            ? `중복 결제 경보 ×${this.#state.chargeCount}`
+          : count > 1
+            ? `중복 결제 경보 ×${count} (-${formatWon(this.#state.totalCharged)})`
             : '조회했는데 즉시 결제됨!',
         delta: res.charged > 0 ? `-${formatWon(res.charged)}` : '결제 거절',
         note: res.declined
@@ -96,6 +122,7 @@ export class HeroStageScreen {
     if (action === 'sep-query') {
       const res = runSeparatedQuery(this.#state, '히어로 질의');
       this.#state = res.state;
+      this.#pushAlert('safe', `🛡️ 순수조회 #${this.#state.queryCount} · 0원`);
       this.#lastEvent = {
         kind: 'safe',
         badge: `순수 조회 ${this.#state.queryCount}회 · 결제 0원`,
@@ -109,6 +136,10 @@ export class HeroStageScreen {
     if (action === 'sep-modifier') {
       const res = runSeparatedModifier(this.#state, '히어로 결제');
       this.#state = res.state;
+      this.#pushAlert(
+        res.declined ? 'danger' : 'modifier',
+        res.declined ? '⛔ 잔액 부족 거절' : `💳 정식결제 #${this.#state.chargeCount} · -${formatWon(res.charged)}`
+      );
       this.#lastEvent = {
         kind: res.declined ? 'danger' : 'modifier',
         badge: res.declined ? '잔액 부족' : `명시적 결제 ${this.#state.chargeCount}회 완료`,
@@ -123,6 +154,7 @@ export class HeroStageScreen {
 
     if (action === 'reset') {
       this.#state = createKioskState(HERO_SCENARIO, DEFAULT_RATE_RULE);
+      this.#alerts = [];
       this.#lastEvent = null;
       this.#render();
     }
@@ -132,6 +164,8 @@ export class HeroStageScreen {
     const isSeparated = this.#mode === 'separated';
     const isChaos = !isSeparated && (this.#state.chargeCount >= 1 || this.#state.insufficientCount > 0);
     const isCritical = !isSeparated && (this.#state.chargeCount >= 2 || this.#state.insufficientCount > 0);
+
+    this.#syncHeroAtmosphere(isCritical, isSeparated);
 
     const shell = document.createElement('div');
     shell.className = `cyber-kiosk ${isSeparated ? 'is-separated' : 'is-mixed'}${isCritical ? ' is-critical' : ''}`;
@@ -149,7 +183,7 @@ export class HeroStageScreen {
     dot.className = 'ck-dot';
     dot.setAttribute('aria-hidden', 'true');
     const title = document.createElement('span');
-    title.textContent = isSeparated ? 'TERMINAL · CQS SEPARATED' : 'TERMINAL · MIXED HAZARD';
+    title.textContent = isSeparated ? 'TERMINAL · CQS SHIELD ACTIVE' : isCritical ? 'ALERT · DOUBLE CHARGE DETECTED' : 'TERMINAL · MIXED HAZARD';
     statusWrap.append(dot, title);
 
     const switcher = document.createElement('div');
@@ -174,7 +208,7 @@ export class HeroStageScreen {
     switcher.append(btnMixed, btnSep);
     top.append(statusWrap, switcher);
 
-    // LCD telemetry deck
+    // LCD telemetry deck with scanlines + 10-slot LED card balance meter + live alert chips
     const deck = document.createElement('div');
     deck.className = 'ck-deck';
 
@@ -185,7 +219,7 @@ export class HeroStageScreen {
     plate.textContent = `차량 ${this.#state.plate} · 70분 주차`;
     const alertBadge = document.createElement('span');
     alertBadge.className = `ck-badge is-${this.#lastEvent?.kind || (isSeparated ? 'safe' : 'neutral')}`;
-    alertBadge.textContent = this.#lastEvent?.badge || (isSeparated ? '질의·변경 분리됨' : '버튼을 눌러 테스트');
+    alertBadge.textContent = this.#lastEvent?.badge || (isSeparated ? '질의·변경 분리됨' : '지금 바로 연타해 보기');
     plateRow.append(plate, alertBadge);
 
     const balanceWrap = document.createElement('div');
@@ -194,7 +228,7 @@ export class HeroStageScreen {
     const balBlock = document.createElement('div');
     const balLabel = document.createElement('span');
     balLabel.className = 'ck-label';
-    balLabel.textContent = '내 카드 잔액';
+    balLabel.textContent = '내 카드 잔액 (초기 20,000원)';
     const balVal = document.createElement('strong');
     balVal.className = `ck-balance${isCritical ? ' is-danger' : isSeparated ? ' is-safe' : ''}`;
     balVal.textContent = formatWon(this.#state.balance);
@@ -216,7 +250,39 @@ export class HeroStageScreen {
     }
 
     balanceWrap.append(balBlock, counterBlock);
-    deck.append(plateRow, balanceWrap);
+
+    // 10-slot segmented LED card balance meter (zero inline styles)
+    const meter = document.createElement('div');
+    meter.className = 'ck-meter';
+    meter.setAttribute('aria-hidden', 'true');
+    const ratio = Math.max(0, Math.min(LED_SLOTS, Math.round((this.#state.balance / HERO_SCENARIO.initialBalance) * LED_SLOTS)));
+    const cellTone = isSeparated ? 'is-safe' : isCritical ? 'is-danger' : isChaos ? 'is-warn' : 'is-ready';
+    for (let i = 0; i < LED_SLOTS; i += 1) {
+      const cell = document.createElement('span');
+      cell.className = `ck-cell ${i < ratio ? `is-on ${cellTone}` : 'is-off'}`;
+      meter.append(cell);
+    }
+
+    // Live SMS / telemetry receipt ticker
+    const alerts = document.createElement('div');
+    alerts.className = 'ck-alerts';
+    if (this.#alerts.length === 0) {
+      const standby = document.createElement('span');
+      standby.className = `ck-chip is-${isSeparated ? 'safe' : 'idle'}`;
+      standby.textContent = isSeparated
+        ? '🛡️ CQS 방어막 ON · 조회 버튼은 잔액을 건드리지 않습니다'
+        : '📡 대기 중 · 아래 버튼을 2~3번 눌러 숨은 중복 결제를 터뜨려 보세요';
+      alerts.append(standby);
+    } else {
+      for (const item of this.#alerts) {
+        const chip = document.createElement('span');
+        chip.className = `ck-chip is-${item.kind}`;
+        chip.textContent = item.text;
+        alerts.append(chip);
+      }
+    }
+
+    deck.append(plateRow, balanceWrap, meter, alerts);
 
     // Interactive arcade buttons
     const controls = document.createElement('div');
@@ -229,13 +295,17 @@ export class HeroStageScreen {
       tapBtn.dataset.heroAction = 'mixed-tap';
       tapBtn.textContent = this.#state.chargeCount === 0
         ? '⚡ 요금 확인 눌러보기 (2,000원)'
-        : `⚡ 한 번 더 확인해보기 (현재 ${this.#state.chargeCount}회 결제됨!)`;
+        : this.#state.chargeCount === 1
+          ? '🔥 한 번 더 확인해 보기 (방금 1회 긁힘!)'
+          : `💥 또 누르면 또 긁힙니다! (${this.#state.chargeCount}회 · -${formatWon(this.#state.totalCharged)})`;
 
       const splitHint = document.createElement('button');
       splitHint.type = 'button';
-      splitHint.className = 'ck-btn ck-btn-split';
+      splitHint.className = `ck-btn ck-btn-split${isCritical ? ' is-ready-fix' : ''}`;
       splitHint.dataset.heroMode = 'separated';
-      splitHint.textContent = '✂️ 질의·변경으로 분리해 고치기';
+      splitHint.textContent = isCritical
+        ? '✂️ 지금 바로 CQS로 분리해 결제 폭탄 해체 →'
+        : '✂️ 질의·변경으로 분리해 고치기';
 
       controls.append(tapBtn, splitHint);
     } else {
@@ -243,13 +313,15 @@ export class HeroStageScreen {
       qBtn.type = 'button';
       qBtn.className = 'ck-btn ck-btn-query';
       qBtn.dataset.heroAction = 'sep-query';
-      qBtn.textContent = '🔍 calculateFee() · 요금 확인 (0원)';
+      qBtn.textContent = this.#state.queryCount > 0
+        ? `🔍 calculateFee() · ${this.#state.queryCount}회째 조회 (여전히 0원 ✓)`
+        : '🔍 calculateFee() · 요금 확인 (0원 출금)';
 
       const mBtn = document.createElement('button');
       mBtn.type = 'button';
       mBtn.className = 'ck-btn ck-btn-modifier';
       mBtn.dataset.heroAction = 'sep-modifier';
-      mBtn.textContent = '💳 chargeFee() · 출차 결제 (1회)';
+      mBtn.textContent = '💳 chargeFee() · 출차 결제 (명시적 1회)';
 
       controls.append(qBtn, mBtn);
     }
@@ -273,7 +345,7 @@ export class HeroStageScreen {
 
     const noteLine = document.createElement('span');
     noteLine.className = 'ck-note';
-    noteLine.textContent = this.#lastEvent?.note || '지금 버튼을 2~3번 연타해 혼합 함수의 중복 결제 사고를 직접 터뜨려 보세요.';
+    noteLine.textContent = this.#lastEvent?.note || '조회 버튼 하나 눌렀을 뿐인데 카드 결제가 함께 실행되는 버그를 직접 체험하세요.';
 
     const footerRow = document.createElement('div');
     footerRow.className = 'ck-foot';
