@@ -40,10 +40,10 @@
       <div class="hero-orb hero-orb-safe" aria-hidden="true"></div>
 
       <div class="wrap hero-grid">
-        <div>
+        <div class="hero-copy">
           <span class="eyebrow">
             <span class="eyebrow-dot" aria-hidden="true"></span>
-            LIVE INTERACTIVE LAB · MARTIN FOWLER CQS
+            MARTIN FOWLER · REFACTORING CQS
           </span>
           <h1>
             <span class="hero-en">Separate Query from Modifier</span>
@@ -51,7 +51,7 @@
             <span class="hero-accent">카드가 3번 긁혔다.</span>
           </h1>
           <p class="hero-lead">
-            <strong>질의(Query)</strong>와 <strong>변경(Modifier)</strong>을 한 함수에 섞어 두면, 호기심에 누른 조회 버튼이 결제 폭탄이 됩니다. 오른쪽 단말기 버튼을 지금 바로 연타해 사고를 터뜨리고, 단 두 함수로 깔끔하게 해체해 보세요.
+            <strong>질의(Query)</strong>와 <strong>변경(Modifier)</strong>이 한 함수에 뒤엉킨 순간, 평범한 조회 버튼이 결제 폭탄으로 변합니다. 질문은 오직 답만 돌려주고, 상태 변경은 오직 명령일 때만 실행하라.
           </p>
 
           <div class="hero-kpis">
@@ -70,17 +70,51 @@
           </div>
 
           <div class="hero-actions">
-            <a class="btn btn-neon" href="#lab">4개 시나리오 실습실로 내려가기 ↓</a>
-            <a class="btn btn-hero-ghost" href="#story">주차장 비유 자세히 읽기</a>
+            <a class="btn btn-neon" href="#lab">실습실로 내려가기 ↓</a>
+            <a class="btn btn-hero-ghost" href="#story">주차장 비유 읽기</a>
           </div>
         </div>
 
-        <div id="hero-stage" class="hero-stage-wrap">
-          <figure class="hero-figure">
-            <img src="./assets/kiosk.svg" width="640" height="360" alt="변경 전 혼합 함수 checkAndCharge는 3회 확인 시 카드가 3회 중복 결제되지만, 변경 후 calculateFee(질의)와 chargeFee(변경)로 분리하면 3회 조회해도 0원 출금되고 결제 1회만 안전하게 실행되는 비교 도해">
-            <figcaption>질문하는 행위(Query)는 답이나 상태를 바꾸지 않아야 한다 — Command-Query Separation</figcaption>
-          </figure>
-        </div>
+        <figure class="hero-showcase">
+          <div class="hero-frame">
+            <div class="hero-rim" aria-hidden="true"></div>
+            <div class="hero-canvas">
+              <img
+                src="./assets/hero-prism.jpg"
+                width="1152"
+                height="864"
+                fetchpriority="high"
+                decoding="async"
+                alt="좌측 붉은 플라즈마와 3중 카드 잔상이 뒤엉킨 혼합 함수 프리즘이 중앙 수직 레이저로 깔끔하게 갈라져, 우측 상단 푸른 시안 빛의 순수 질의 캡슐(calculateFee)과 하단 에메랄드 골드 빛의 명시적 변경 캡슐(chargeFee)로 분리되는 3D 네온 아트워크"
+              >
+              <div class="hero-vignette" aria-hidden="true"></div>
+              <div class="hero-sheen" aria-hidden="true"></div>
+
+              <div class="hud-tag is-mixed" aria-hidden="true">
+                <span class="hud-kicker"><i class="hud-dot"></i>BEFORE · MIXED</span>
+                <strong>checkAndCharge()</strong>
+                <em>3× 중복 과금 · -6,000원</em>
+              </div>
+
+              <div class="hud-cut" aria-hidden="true">✂ CQS LASER SPLIT</div>
+
+              <div class="hud-tag is-query" aria-hidden="true">
+                <span class="hud-kicker"><i class="hud-dot"></i>QUERY · 순수 조회</span>
+                <strong>calculateFee()</strong>
+                <em>0원 출금 · 부수 효과 0</em>
+              </div>
+
+              <div class="hud-tag is-modifier" aria-hidden="true">
+                <span class="hud-kicker"><i class="hud-dot"></i>MODIFIER · 명시적 변경</span>
+                <strong>chargeFee()</strong>
+                <em>출차 시 정확히 1회 결제</em>
+              </div>
+            </div>
+          </div>
+          <figcaption class="hero-caption">
+            혼합된 부수 효과를 레이저처럼 둘로 가르는 Command-Query Separation 시각화
+          </figcaption>
+        </figure>
       </div>
     </section>
 
