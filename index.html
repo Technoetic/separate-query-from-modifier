@@ -24,6 +24,7 @@
         <a href="#quiz">이해 확인</a>
       </nav>
     </div>
+    <div class="scroll-progress" aria-hidden="true"></div>
   </header>
 
   <div id="update-banner" class="update-banner" role="status" aria-live="polite" hidden>
@@ -34,29 +35,56 @@
 
   <main id="main">
     <section id="intro" class="hero">
+      <div class="hero-backdrop" aria-hidden="true"></div>
+      <div class="hero-orb hero-orb-danger" aria-hidden="true"></div>
+      <div class="hero-orb hero-orb-safe" aria-hidden="true"></div>
+
       <div class="wrap hero-grid">
         <div>
-          <span class="eyebrow">마틴 파울러의 리팩토링 · CQS 원칙</span>
+          <span class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            LIVE INTERACTIVE LAB · MARTIN FOWLER CQS
+          </span>
           <h1>
             <span class="hero-en">Separate Query from Modifier</span>
-            요금만 물어봤는데<br>왜 카드가 결제될까?
+            요금만 물었는데<br>
+            <span class="hero-accent">카드가 3번 긁혔다.</span>
           </h1>
           <p class="hero-lead">
-            값을 돌려주는 <strong>질의(Query)</strong>와 상태를 바꾸는 <strong>변경(Modifier)</strong>을 한 함수에 섞어 두면, 확인만 하려고 여러 번 부를 때마다 부수 효과가 중복 실행됩니다. 두 함수를 깔끔하게 분리해 안전하게 조회하고 명확하게 변경하세요.
+            <strong>질의(Query)</strong>와 <strong>변경(Modifier)</strong>을 한 함수에 섞어 두면, 호기심에 누른 조회 버튼이 결제 폭탄이 됩니다. 오른쪽 단말기 버튼을 지금 바로 연타해 사고를 터뜨리고, 단 두 함수로 깔끔하게 해체해 보세요.
           </p>
+
+          <div class="hero-kpis">
+            <div class="hero-kpi is-danger">
+              <span>혼합 함수 3회 조회</span>
+              <strong>-6,000원 중복 과금</strong>
+            </div>
+            <div class="hero-kpi is-safe">
+              <span>분리 질의 3회 조회</span>
+              <strong>0원 · 부수 효과 0</strong>
+            </div>
+            <div class="hero-kpi is-rule">
+              <span>CQS 핵심 법칙</span>
+              <strong>질문 ≠ 상태 변경</strong>
+            </div>
+          </div>
+
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#lab">정산 키오스크 실습 시작</a>
-            <a class="btn btn-secondary" href="#story">주차장 비유 먼저 읽기</a>
+            <a class="btn btn-neon" href="#lab">4개 시나리오 실습실로 내려가기 ↓</a>
+            <a class="btn btn-hero-ghost" href="#story">주차장 비유 자세히 읽기</a>
           </div>
         </div>
-        <figure class="hero-figure">
-          <img src="./assets/kiosk.svg" width="640" height="360" alt="변경 전 혼합 함수 checkAndCharge는 3회 확인 시 카드가 3회 중복 결제되지만, 변경 후 calculateFee(질의)와 chargeFee(변경)로 분리하면 3회 조회해도 0원 출금되고 결제 1회만 안전하게 실행되는 비교 도해">
-          <figcaption>질문하는 행위(Query)는 답이나 상태를 바꾸지 않아야 한다 — Command-Query Separation</figcaption>
-        </figure>
+
+        <div id="hero-stage" class="hero-stage-wrap">
+          <figure class="hero-figure">
+            <img src="./assets/kiosk.svg" width="640" height="360" alt="변경 전 혼합 함수 checkAndCharge는 3회 확인 시 카드가 3회 중복 결제되지만, 변경 후 calculateFee(질의)와 chargeFee(변경)로 분리하면 3회 조회해도 0원 출금되고 결제 1회만 안전하게 실행되는 비교 도해">
+            <figcaption>질문하는 행위(Query)는 답이나 상태를 바꾸지 않아야 한다 — Command-Query Separation</figcaption>
+          </figure>
+        </div>
       </div>
     </section>
 
-    <section id="story" class="section section-alt">
+    <section id="story" class="section section-alt" data-reveal>
       <div class="wrap">
         <div class="section-head">
           <span class="pill pill-query">1. 실생활 비유 · 무인 주차장 정산 키오스크</span>
@@ -89,6 +117,11 @@
             </p>
           </article>
         </div>
+
+        <figure class="hero-figure story-figure">
+          <img src="./assets/kiosk.svg" width="640" height="360" alt="변경 전 혼합 함수 checkAndCharge와 변경 후 calculateFee·chargeFee 분리 키오스크의 구조 비교">
+          <figcaption>한눈에 보는 혼합 버튼과 질의·변경 분리 버튼의 차이</figcaption>
+        </figure>
 
         <table class="map-table">
           <thead>
@@ -129,7 +162,7 @@
       </div>
     </section>
 
-    <section id="lab" class="section">
+    <section id="lab" class="section" data-reveal>
       <div class="wrap">
         <div class="section-head">
           <span class="pill pill-query">2. 대화형 실습</span>
@@ -144,7 +177,7 @@
       </div>
     </section>
 
-    <section id="quiz" class="section section-alt">
+    <section id="quiz" class="section section-alt" data-reveal>
       <div class="wrap">
         <div class="section-head">
           <span class="pill pill-pass">3. 이해 확인</span>

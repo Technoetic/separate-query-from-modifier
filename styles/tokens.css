@@ -18,10 +18,30 @@
   --pass-soft: #e3f2ec;
   --amber: #b4690e;
   --amber-soft: #fdf2d6;
+
+  /* High-impact cyber-kiosk hero palette */
+  --hero-bg: #060a14;
+  --hero-surface: rgba(15, 23, 42, 0.78);
+  --hero-border: rgba(148, 163, 184, 0.22);
+  --hero-ink: #f8fafc;
+  --hero-muted: #9fb2ca;
+  --neon-crimson: #ff3b5c;
+  --neon-orange: #ff7a18;
+  --neon-cyan: #00e5ff;
+  --neon-blue: #3b82f6;
+  --neon-emerald: #10f5a0;
+
+  /* Motion tokens (compositor-only transitions) */
+  --motion-fast: 160ms;
+  --motion-medium: 420ms;
+  --motion-slow: 650ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
   --mono: ui-monospace, Consolas, "Liberation Mono", monospace;
   --serif: Georgia, "Times New Roman", serif;
   --sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
   --radius-sm: 6px;
   --radius-md: 12px;
+  --radius-lg: 18px;
   --shadow-sm: 0 2px 10px rgba(24, 34, 45, 0.05);
 }
