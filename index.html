@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="app-build" content="__BUILD_ID__">
+  <title>Separate Query from Modifier · 무인 주차장 정산 실습</title>
+  <meta name="description" content="마틴 파울러의 리팩토링 Separate Query from Modifier(질의 함수와 변경 함수 분리하기)를 무인 주차장 정산 키오스크 비유로 체험하는 대화형 튜토리얼">
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="stylesheet" href="./styles/main.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="#intro">
+        <span class="brand-mark" aria-hidden="true">Q|M</span>
+        <span>리팩토링 실습실</span>
+      </a>
+      <nav class="main-nav" aria-label="주요 섹션">
+        <a href="#intro">개념</a>
+        <a href="#lab">실습</a>
+        <a href="#quiz">이해 확인</a>
+      </nav>
+    </div>
+  </header>
+
+  <div id="update-banner" class="update-banner" role="status" aria-live="polite" hidden>
+    <div class="wrap">
+      <span>새 버전이 배포되었습니다. 편집 중인 입력이나 진행 중인 퀴즈를 마무리한 뒤 다음 이동에서 자동으로 반영됩니다.</span>
+    </div>
+  </div>
+
+  <main id="main">
+    <section id="intro" class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="eyebrow">마틴 파울러의 리팩토링 · CQS 원칙</span>
+          <h1>
+            <span class="hero-en">Separate Query from Modifier</span>
+            요금만 물어봤는데<br>왜 카드가 결제될까?
+          </h1>
+          <p class="hero-lead">
+            값을 돌려주는 <strong>질의(Query)</strong>와 상태를 바꾸는 <strong>변경(Modifier)</strong>을 한 함수에 섞어 두면, 확인만 하려고 여러 번 부를 때마다 부수 효과가 중복 실행됩니다. 두 함수를 깔끔하게 분리해 안전하게 조회하고 명확하게 변경하세요.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#lab">정산 키오스크 실습 시작</a>
+            <a class="btn btn-secondary" href="#story">주차장 비유 먼저 읽기</a>
+          </div>
+        </div>
+        <figure class="hero-figure">
+          <img src="./assets/kiosk.svg" width="640" height="360" alt="변경 전 혼합 함수 checkAndCharge는 3회 확인 시 카드가 3회 중복 결제되지만, 변경 후 calculateFee(질의)와 chargeFee(변경)로 분리하면 3회 조회해도 0원 출금되고 결제 1회만 안전하게 실행되는 비교 도해">
+          <figcaption>질문하는 행위(Query)는 답이나 상태를 바꾸지 않아야 한다 — Command-Query Separation</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="story" class="section section-alt">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="pill pill-query">1. 실생활 비유 · 무인 주차장 정산 키오스크</span>
+          <h2>“얼마인가요?”와 “결제해 주세요”는 다른 버튼이어야 한다</h2>
+          <p>
+            주차장 출구 앞 무인 정산기에는 운전자가 요금을 확인하는 일(질의)과 카드를 결제하는 일(변경)이 있습니다. 이 두 일을 버튼 하나에 합쳐 두면 어떤 일이 벌어질까요?
+          </p>
+        </div>
+
+        <div class="story-grid">
+          <article class="card">
+            <span class="pill pill-modifier">변경 전 · 혼합 함수</span>
+            <h3>버튼 하나: 요금 확인 및 즉시 결제</h3>
+            <p>
+              운전자가 할인권을 넣기 전에 “지금 주차 요금이 얼마지?” 궁금해서 버튼을 누릅니다. 화면에 <code>2,000원</code>이 뜨는 순간 <strong>카드에서도 2,000원이 바로 결제</strong>됩니다.
+            </p>
+            <p>
+              출구 전광판이 요금을 보여 주려고 한 번, 모바일 앱이 예상 요금을 미리 보려고 한 번, 운전자가 다시 확인하려고 한 번 더 누르면 똑같은 차량에 <strong>3회 중복 결제(6,000원)</strong>가 발생합니다.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="pill pill-pass">변경 후 · 질의 / 변경 분리</span>
+            <h3>버튼 둘: 요금 확인(Query) · 결제 실행(Modifier)</h3>
+            <p>
+              <strong>요금 확인(<code>calculateFee</code>)</strong>은 1번 누르든 10번 누르든 <code>2,000원</code>만 그대로 알려 줍니다. 카드 잔액도, 영수증 기록도 전혀 바뀌지 않습니다.
+            </p>
+            <p>
+              <strong>결제 실행(<code>chargeFee</code>)</strong>은 운전자가 실제로 출차 정산을 확정할 때만 딱 한 번 실행합니다. 내부에서 <code>calculateFee</code>를 재사용해 요금 계산식 중복도 남기지 않습니다.
+            </p>
+          </article>
+        </div>
+
+        <table class="map-table">
+          <thead>
+            <tr>
+              <th scope="col">무인 주차장 정산기</th>
+              <th scope="col">리팩토링 개념</th>
+              <th scope="col">코드 역할</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>요금 확인 + 즉시 카드 결제 단일 버튼</td>
+              <td>질의와 변경이 뒤섞인 혼합 함수</td>
+              <td><code>checkAndCharge(car)</code></td>
+            </tr>
+            <tr>
+              <td>몇 번 눌러도 잔액이 줄지 않는 ‘요금 확인’ 버튼</td>
+              <td>부수 효과 없는 순수 질의 함수 (Query)</td>
+              <td><code>calculateFee(car)</code></td>
+            </tr>
+            <tr>
+              <td>출차 시 딱 1번 누르는 ‘결제 실행’ 버튼</td>
+              <td>상태 변경만 전담하는 변경 함수 (Modifier)</td>
+              <td><code>chargeFee(car)</code></td>
+            </tr>
+            <tr>
+              <td>전광판 · 앱 미리보기 · 단위 테스트</td>
+              <td>값만 필요한 호출자 (질의만 안전 호출)</td>
+              <td><code>const fee = calculateFee(car)</code></td>
+            </tr>
+            <tr>
+              <td>결제 버튼 내부에서 요금 계산기를 불러 씀</td>
+              <td>분리 후 중복 로직 제거</td>
+              <td><code>chargeFee</code> 안에서 <code>calculateFee</code> 재사용</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="lab" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="pill pill-query">2. 대화형 실습</span>
+          <h2>혼합 함수와 분리 함수를 직접 눌러 비교해 보세요</h2>
+          <p>
+            먼저 <strong>변경 전(혼합 함수)</strong>에서 ‘전광판·앱 3회 조회 시뮬레이션’을 눌러 카드 잔액이 어떻게 깎이는지 확인한 뒤, <strong>변경 후(분리)</strong>로 바꿔 똑같이 3회 조회하고 1회 정산해 보세요.
+          </p>
+        </div>
+        <div id="lab-root" aria-live="polite">
+          <div class="status-box">실습을 실행하려면 브라우저에서 JavaScript를 켜 주세요.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="quiz" class="section section-alt">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="pill pill-pass">3. 이해 확인</span>
+          <h2>실무에서 질의와 변경을 가르는 세 가지 기준</h2>
+          <p>
+            내부 캐싱, 미리보기 호출, 중복 계산 제거까지 실무에서 자주 헷갈리는 경계 사례 3문항을 점검해 보세요.
+          </p>
+        </div>
+        <div id="quiz-root">
+          <div class="status-box">퀴즈를 불러오려면 JavaScript가 필요합니다.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>리팩토링 실습실 · 질의 함수와 변경 함수 분리하기 (Separate Query from Modifier)</span>
+      <a href="https://refactoring.com/catalog/separateQueryFromModifier.html" target="_blank" rel="noopener noreferrer">마틴 파울러 원문 카탈로그 ↗</a>
+    </div>
+  </footer>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

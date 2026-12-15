@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "rateRule": {
+    "graceMinutes": 30,
+    "unitMinutes": 10,
+    "unitWon": 500,
+    "dailyCapWon": 15000
+  },
+  "scenarios": [
+    {
+      "id": "standard-exit",
+      "title": "일반 출차 (70분 주차)",
+      "summary": "회차 30분 무료 이후 40분(4단위 × 500원 = 2,000원). 할인권 적용 전 요금을 여러 번 확인해 보세요.",
+      "plate": "12가 3456",
+      "minutes": 70,
+      "initialBalance": 20000,
+      "discountWon": 0
+    },
+    {
+      "id": "preview-repeat",
+      "title": "할인권 확인 전 3회 조회 (130분 주차)",
+      "summary": "130분 주차(5,000원) 차량. 전광판·앱·키오스크가 요금을 3번 조회할 때 혼합 함수와 분리 함수의 차이를 비교합니다.",
+      "plate": "48나 7701",
+      "minutes": 130,
+      "initialBalance": 20000,
+      "discountWon": 0
+    },
+    {
+      "id": "grace-free",
+      "title": "회차 무료 차량 (15분 주차)",
+      "summary": "30분 이내 회차 차량은 요금이 0원입니다. 질의로 0원을 확인하면 결제 변경 함수를 호출하지 않고 바로 통과할 수 있습니다.",
+      "plate": "73다 0912",
+      "minutes": 15,
+      "initialBalance": 20000,
+      "discountWon": 0
+    },
+    {
+      "id": "daily-cap",
+      "title": "종일 주차 상한 (600분 · 일 최대 15,000원)",
+      "summary": "10시간 주차 시 일일 상한 15,000원이 적용됩니다. 잔액 20,000원 카드에서 혼합 함수를 두 번 누르면 잔액 부족 오류까지 번집니다.",
+      "plate": "91라 5508",
+      "minutes": 600,
+      "initialBalance": 20000,
+      "discountWon": 0
+    }
+  ]
+}

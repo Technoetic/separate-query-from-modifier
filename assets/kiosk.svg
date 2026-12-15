@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="혼합 버튼 키오스크와 질의·변경 분리 키오스크 비교 도해">
+  <rect width="640" height="360" rx="16" fill="#f5f4ef"/>
+  <rect x="20" y="24" width="276" height="312" rx="14" fill="#ffffff" stroke="#d5cec2" stroke-width="2"/>
+  <rect x="344" y="24" width="276" height="312" rx="14" fill="#ffffff" stroke="#d5cec2" stroke-width="2"/>
+
+  <!-- Left: Mixed -->
+  <rect x="40" y="42" width="128" height="26" rx="13" fill="#fbe9e4"/>
+  <text x="104" y="59" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#c24d24">변경 전 · 혼합 함수</text>
+
+  <rect x="44" y="84" width="228" height="72" rx="10" fill="#18222d"/>
+  <text x="158" y="112" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#f8fafc">checkAndCharge(car)</text>
+  <text x="158" y="136" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#f4be5e">조회 + 즉시 카드 결제 (부수 효과)</text>
+
+  <rect x="44" y="176" width="228" height="46" rx="9" fill="#c24d24"/>
+  <text x="158" y="204" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="700" fill="#ffffff">요금 확인 및 즉시 결제</text>
+
+  <rect x="44" y="240" width="228" height="76" rx="9" fill="#fdf2ef" stroke="#f0c4b8" stroke-width="1.5"/>
+  <text x="158" y="266" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#9a3412">3번 눌러 요금만 확인했더니...</text>
+  <text x="158" y="288" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#7c2d12">카드 3회 중복 결제 발생!</text>
+  <text x="158" y="306" text-anchor="middle" font-family="monospace" font-size="11" fill="#c24d24">-2,000원 × 3 = -6,000원</text>
+
+  <!-- Center Arrow -->
+  <path d="M304 180h26" stroke="#18222d" stroke-width="3" stroke-linecap="round"/>
+  <path d="M324 172l9 8-9 8" fill="none" stroke="#18222d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Right: Separated -->
+  <rect x="364" y="42" width="144" height="26" rx="13" fill="#e4f2ec"/>
+  <text x="436" y="59" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#1f7a5a">변경 후 · 질의 / 변경 분리</text>
+
+  <rect x="368" y="84" width="228" height="66" rx="10" fill="#eef5fc" stroke="#9ec0e0" stroke-width="1.5"/>
+  <text x="482" y="108" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#1d5b8c">calculateFee(car)</text>
+  <text x="482" y="132" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#234866">순수 질의 · 몇 번 눌러도 0원 출금</text>
+
+  <rect x="368" y="166" width="228" height="66" rx="10" fill="#fdf2ef" stroke="#e9baa9" stroke-width="1.5"/>
+  <text x="482" y="190" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#c24d24">chargeFee(car)</text>
+  <text x="482" y="214" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#7c2d12">순수 변경 · 출차 시 딱 1번 결제</text>
+
+  <rect x="368" y="248" width="228" height="68" rx="9" fill="#e4f2ec" stroke="#b3d8c9" stroke-width="1.5"/>
+  <text x="482" y="274" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#14533c">3번 확인 후 1번 정산해도 안전</text>
+  <text x="482" y="298" text-anchor="middle" font-family="monospace" font-size="11" fill="#1f7a5a">조회 3회(0원) + 결제 1회(-2,000원)</text>
+</svg>

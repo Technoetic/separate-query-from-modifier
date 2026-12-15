@@ -1,0 +1,27 @@
+:root {
+  --paper: #f5f4ef;
+  --paper-alt: #eae8df;
+  --surface: #ffffff;
+  --ink: #18222d;
+  --muted: #52606d;
+  --line: #d4d0c5;
+  --dark: #15202b;
+  --dark-code: #0f1720;
+  --dark-border: #2c3e50;
+  --query: #1d5b8c;
+  --query-hover: #16466d;
+  --query-soft: #e8f1fa;
+  --modifier: #c24d24;
+  --modifier-hover: #9b3a18;
+  --modifier-soft: #fbeae4;
+  --pass: #1f7a5a;
+  --pass-soft: #e3f2ec;
+  --amber: #b4690e;
+  --amber-soft: #fdf2d6;
+  --mono: ui-monospace, Consolas, "Liberation Mono", monospace;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --shadow-sm: 0 2px 10px rgba(24, 34, 45, 0.05);
+}
